@@ -4,7 +4,6 @@ import asyncio
 from enum import Enum
 from urllib.parse import urlencode
 
-import rookiepy
 from curl_cffi.requests import AsyncSession
 
 BASE_URL = "https://www.bing.com/images/create"
@@ -104,6 +103,8 @@ class BingArt:
         self._prepare_session()
 
     def _find_browser_cookie(self):
+        import rookiepy
+
         for name in BROWSERS:
             try:
                 for cookie in getattr(rookiepy, name)():
