@@ -1,14 +1,38 @@
 import os
 from fastapi import FastAPI, Header, HTTPException, Query
+from bingart import BingArt, Model, Aspect
+
+
+def _load_env(path=".env"):
+    if not os.path.exists(path):
+        return
+    with open(path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            os.environ.setdefault(key.strip(), value.strip())
+
+
+_load_env()
 
 app = FastAPI()
+
+
+def _get_bing_art():
+    cookie = os.getenv("BING_AUTH_COOKIE_U")
+    auto = os.getenv("BING_AUTO_COOKIE", "false").lower() == "true"
+    return BingArt(auth_cookie_U=cookie, auto=auto)
+
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
 
+
 @app.get("/generate")
-def generate(
+async def generate(
     prompt: str = Query(..., min_length=1),
     x_api_key: str | None = Header(default=None),
 ):
@@ -16,4 +40,15 @@ def generate(
     if not expected_key or x_api_key != expected_key:
         raise HTTPException(status_code=401, detail="Invalid API key")
 
-    return {"prompt": prompt, "status": "api_working"}
+    bing_art = _get_bing_art()
+    try:
+        result = await bing_art.generate(prompt)
+        return {
+            "prompt": result.get("prompt", prompt),
+            "images": result.get("images", []),
+            "model": result.get("model"),
+            "aspect": result.get("aspect"),
+            "status": "ok",
+        }
+    finally:
+        await bing_art.close()
