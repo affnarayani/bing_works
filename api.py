@@ -1,6 +1,6 @@
 import os
 from fastapi import FastAPI, Header, HTTPException, Query
-from bingart import BingArt, Model, Aspect
+from bingart import BingArt, Model, Aspect, AuthCookieError, PromptRejectedError
 
 
 def _load_env(path=".env"):
@@ -50,5 +50,11 @@ async def generate(
             "aspect": result.get("aspect"),
             "status": "ok",
         }
+    except AuthCookieError:
+        raise HTTPException(status_code=401, detail="Bing auth cookie missing or invalid. Set BING_AUTH_COOKIE_U env var.")
+    except PromptRejectedError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
     finally:
         await bing_art.close()
