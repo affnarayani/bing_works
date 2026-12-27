@@ -22,7 +22,7 @@ def main():
         print("API_KEY not found in .env")
         return
 
-    url = "https://bing-works.onrender.com/generate?prompt=cat"
+    url = "https://bing-works.onrender.com/generate?prompt=dog"
     req = urllib.request.Request(url, headers={"X-API-Key": api_key})
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
