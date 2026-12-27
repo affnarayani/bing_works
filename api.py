@@ -1,5 +1,5 @@
 import os
-from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query
 from bingart import BingArt, Model, Aspect, AuthCookieError, PromptRejectedError
 
 
@@ -34,20 +34,30 @@ def health():
 @app.get("/generate")
 async def generate(
     prompt: str = Query(..., min_length=1),
-    x_api_key: str | None = Header(default=None),
+    aspect: str = Query(default="square"),
+    x_api_key: str | None = Query(default=None),
 ):
     expected_key = os.getenv("API_KEY")
     if not expected_key or x_api_key != expected_key:
         raise HTTPException(status_code=401, detail="Invalid API key")
 
+    # Supported aspect values: "square", "landscape", "portrait"
+    aspect_map = {
+        "square": Aspect.SQUARE,
+        "landscape": Aspect.LANDSCAPE,
+        "portrait": Aspect.PORTRAIT,
+    }
+    aspect_enum = aspect_map.get(aspect.lower(), Aspect.SQUARE)
+
     bing_art = _get_bing_art()
     try:
-        result = await bing_art.generate(prompt)
+        result = await bing_art.generate(prompt, aspect=aspect_enum)
         return {
             "prompt": result.get("prompt", prompt),
             "images": result.get("images", []),
             "model": result.get("model"),
             "aspect": result.get("aspect"),
+            "requested_aspect": aspect.lower(),
             "status": "ok",
         }
     except AuthCookieError:

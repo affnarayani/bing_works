@@ -1,6 +1,7 @@
 import os
 import urllib.request
 import urllib.error
+from urllib.parse import urlencode
 
 
 def load_env(path=".env"):
@@ -22,8 +23,11 @@ def main():
         print("API_KEY not found in .env")
         return
 
-    url = "https://bing-works.onrender.com/generate?prompt=lion"
-    req = urllib.request.Request(url, headers={"X-API-Key": api_key})
+    prompt = "future city"
+    aspect = "landscape"
+    params = {"prompt": prompt, "aspect": aspect, "x_api_key": api_key}
+    url = "https://bing-works.onrender.com/generate?" + urlencode(params)
+    req = urllib.request.Request(url)
     try:
         with urllib.request.urlopen(req, timeout=180) as resp:
             print(resp.status)
