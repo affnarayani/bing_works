@@ -23,8 +23,9 @@ def main():
         print("API_KEY not found in .env")
         return
 
-    prompt = "future city"
-    aspect = "landscape"
+    # Supported aspect values: "square", "landscape", "portrait"
+    prompt = "blur garden"
+    aspect = "portrait"
     params = {"prompt": prompt, "aspect": aspect, "x_api_key": api_key}
     url = "https://bing-works.onrender.com/generate?" + urlencode(params)
     req = urllib.request.Request(url)
