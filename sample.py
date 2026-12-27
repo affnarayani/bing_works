@@ -24,8 +24,8 @@ def main():
         return
 
     # Supported aspect values: "square", "landscape", "portrait"
-    prompt = "blur garden"
-    aspect = "portrait"
+    prompt = "coffee beans"
+    aspect = "square"
     params = {"prompt": prompt, "aspect": aspect, "x_api_key": api_key}
     url = "https://bing-works.onrender.com/generate?" + urlencode(params)
     req = urllib.request.Request(url)
